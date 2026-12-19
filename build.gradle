@@ -1,6 +1,8 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
+    id 'signing'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
     id 'idea'
     id 'net.neoforged.moddev' version '2.0.150'
 }
@@ -60,27 +62,41 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
-publishing {
-    publications {
-        register('mavenJava', MavenPublication) {
-            from components.java
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
 
-            groupId = project.group
-            artifactId = "herobrines-world-api"
-            version = project.version
-        }
-    }
-    repositories {
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/Niclas-31/VoxLib")
+    coordinates("io.github.niclas-31", "VoxAPI", "0.1.0")
 
-            credentials {
-                username = project.findProperty("gpr.user")
-                password = project.findProperty("gpr.key")
+    pom{
+        name = "VoxAPI"
+        description = "A modular API providing reusable systems and utilities for NeoForge mod developers."
+        url = "https://github.com/Niclas-31/VoxAPI"
+
+        licenses {
+            license {
+                name = "The MIT License"
+                url = "https://opensource.org/license/mit"
             }
         }
+
+        developers {
+            developer {
+                id = "Niclas-31"
+                name = "Niclas"
+            }
+        }
+
+        scm {
+            url = "https://github.com/Niclas-31/VoxAPI"
+            connection = "scm:git:git://github.com/Niclas-31/VoxAPI.git"
+            developerConnection = "scm:git:ssh://git@github.com/Niclas-31/VoxAPI.git"
+        }
     }
+}
+
+signing {
+    useGpgCmd()
 }
 
 idea {
